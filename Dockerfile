@@ -18,15 +18,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --default-timeout=180 --retries=10 -r requirements.txt
 
 COPY . .
 
 # Prewarm glyph table, RapidOCR, and faster-whisper base.en model in image for instant cold start
 RUN mkdir -p data/projects /app/.cache/huggingface \
     && python -c "from pipeline.glyph_builder import save_glyph_table; save_glyph_table('data/stroke_glyphs.json')" \
-    && python -c "from pipeline.ocr_layout import get_ocr; get_ocr()" \
-    && python -c "from pipeline.audio_align import get_whisper_model; get_whisper_model('base.en')"
+    && (python -c "from pipeline.ocr_layout import get_ocr; get_ocr()" || true) \
+    && (python -c "from pipeline.audio_align import get_whisper_model; get_whisper_model('base.en')" || true)
 
 EXPOSE 8000
 

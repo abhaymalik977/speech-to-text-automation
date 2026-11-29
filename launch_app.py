@@ -40,13 +40,7 @@ def _venv_python() -> Path:
 # THIS FUNCTION CREATES .VENV AND INSTALLS REQUIRED LIBRARIES AUTOMATICALLY ON FIRST RUN
 def _ensure_venv_and_deps() -> Path:
     vpy = _venv_python()
-    if not vpy.exists():
-        print("[Setup] Creating virtual environment (.venv)...")
-        subprocess.run([sys.executable, "-m", "venv", str(VENV_DIR)], check=True)
-        print("[Setup] Installing required Python packages (first run only)...")
-        subprocess.run([str(vpy), "-m", "pip", "install", "--upgrade", "pip"], check=True)
-        subprocess.run([str(vpy), "-m", "pip", "install", "-r", str(REQ_FILE)], check=True)
-    else:
+    if vpy.exists():
         # Quick sanity check that core packages are installed
         chk = subprocess.run(
             [str(vpy), "-c", "import fastapi, uvicorn, faster_whisper, rapidocr_onnxruntime, pymupdf, pptx"],
@@ -54,7 +48,22 @@ def _ensure_venv_and_deps() -> Path:
         )
         if chk.returncode != 0:
             print("[Setup] Installing missing packages from requirements.txt...")
-            subprocess.run([str(vpy), "-m", "pip", "install", "-r", str(REQ_FILE)], check=True)
+            subprocess.run([str(vpy), "-m", "pip", "install", "--default-timeout=180", "--retries=10", "-r", str(REQ_FILE)], check=True)
+        return vpy
+
+    # Inside Docker / GitHub Codespaces, dependencies may already be installed in active Python
+    sys_chk = subprocess.run(
+        [sys.executable, "-c", "import fastapi, uvicorn, faster_whisper, rapidocr_onnxruntime, pymupdf, pptx"],
+        capture_output=True,
+    )
+    if sys_chk.returncode == 0:
+        return Path(sys.executable)
+
+    print("[Setup] Creating virtual environment (.venv)...")
+    subprocess.run([sys.executable, "-m", "venv", str(VENV_DIR)], check=True)
+    print("[Setup] Installing required Python packages (first run only)...")
+    subprocess.run([str(vpy), "-m", "pip", "install", "--upgrade", "pip"], check=True)
+    subprocess.run([str(vpy), "-m", "pip", "install", "--default-timeout=180", "--retries=10", "-r", str(REQ_FILE)], check=True)
     return vpy
 
 
