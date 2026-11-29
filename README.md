@@ -1,14 +1,9 @@
----
-title: Speech to Text Automation
-emoji: ✍️
-colorFrom: blue
-colorTo: indigo
-sdk: docker
-app_port: 8000
-pinned: false
----
-
 # Speech to Text Automation
+
+> **Quick Links**
+> - **GitHub Repository:** https://github.com/abhaymalik977/speech-to-text-automation
+> - **Demo Video:** https://drive.google.com/file/d/1pfZiHSKWp5037dm79N72fpmaoC2cfidk/view?usp=drivesdk
+> - **Live Web App:** https://expert-rotary-phone-974579v6p5rqcxg6-8000.app.github.dev/
 
 An end-to-end automated annotation pipeline and mobile-ready web application that turns **question slides (images, PDFs, or PowerPoint/ODP decks)** and **teacher audio narrations** into audio-synced hand-drawn educational videos—running **100% locally and offline** across **Linux, Windows, macOS, and Android browsers (PWA)**.
 
@@ -82,7 +77,7 @@ start_studio.bat
 #### 2. 24/7 Public Web Hosting (Docker / Cloud)
 - **Memory note:** Running `RapidOCR` + `faster-whisper` (`base.en`) peaks around **~786 MB RAM** (~624 MB even with `tiny.en`), so 512 MB free containers (like Render's free tier) are prone to out-of-memory errors. Use a **>= 1 GB RAM** instance:
   - **Always-Free VPS:** **Oracle Cloud Always Free** (Arm Ampere VM with >= 12 GB RAM) -> `git clone https://github.com/abhaymalik977/speech-to-text-automation.git && cd speech-to-text-automation && docker compose up -d`.
-  - **Paid 1-Click Cloud:** **Render** ([`render.yaml`](render.yaml) Docker blueprint, `standard`/1 GB+ plan), **Railway**, or **Hugging Face PRO** Docker Space (`sdk: docker`, `app_port: 8000` already configured above).
+  - **Paid 1-Click Cloud:** **Render** ([`render.yaml`](render.yaml) Docker blueprint, `standard`/1 GB+ plan), **Railway**, or **Hugging Face PRO**.
 
 #### 3. Local Docker (1 Command After Cloning)
 ```bash
