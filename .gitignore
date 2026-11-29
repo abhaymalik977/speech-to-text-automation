@@ -1,0 +1,24 @@
+# Python virtual environments & caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Generated runtime project uploads & exported videos
+data/projects/*
+!data/projects/.gitkeep
+*.mp4
+*.mov
+*.mpeg
+*.mp3
+*.wav
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.log
+.cache/

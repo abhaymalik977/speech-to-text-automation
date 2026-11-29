@@ -1,0 +1,9 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+data/projects
+*.mp4
+.DS_Store
+.vscode

@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: speech-to-text-automation
+    runtime: docker
+    plan: standard
+    healthCheckPath: /api/health
+    autoDeploy: true

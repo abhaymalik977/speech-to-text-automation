@@ -1,0 +1,15 @@
+{
+  "name": "Speech to Text Automation",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {
+      "label": "Speech to Text Automation",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postStartCommand": "nohup uvicorn app:app --host 0.0.0.0 --port 8000 >/tmp/app.log 2>&1 &"
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Speech to Text Automation",
+  "short_name": "Speech to Text",
+  "description": "Audio-synced handwritten video annotation for study slides and decks.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f5f7",
+  "theme_color": "#ffffff",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

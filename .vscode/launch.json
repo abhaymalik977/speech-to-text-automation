@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Start Speech to Text Automation",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/launch_app.py",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}
