@@ -25,9 +25,18 @@ from faster_whisper import WhisperModel
 _MODEL_CACHE: Dict[str, WhisperModel] = {}
 
 
+def default_whisper_model() -> str:
+    """Use tiny.en automatically on <=2 core cloud VMs for 3x faster processing; base.en on desktop."""
+    env_model = os.environ.get("WHISPER_MODEL", "").strip()
+    if env_model:
+        return env_model
+    return "tiny.en" if (os.cpu_count() or 4) <= 2 else "base.en"
+
+
 # THIS FUNCTION LOADS THE WHISPER SPEECH RECOGNITION MODEL OFFLINE FROM LOCAL CACHE
-def get_whisper_model(model_size: str = "base.en") -> WhisperModel:
+def get_whisper_model(model_size: Optional[str] = None) -> WhisperModel:
     """Load WhisperModel from local cache offline first, downloading only if missing."""
+    model_size = model_size or default_whisper_model()
     if model_size not in _MODEL_CACHE:
         threads = min(8, os.cpu_count() or 4)
         try:
@@ -182,8 +191,9 @@ def _finalize_chunk(
     }
 
 
-def align_audio(audio_path: str | Path, model_size: str = "base.en") -> Dict[str, Any]:
+def align_audio(audio_path: str | Path, model_size: Optional[str] = None) -> Dict[str, Any]:
     """Transcribe audio and extract word-level timestamps."""
+    model_size = model_size or default_whisper_model()
     path = Path(audio_path)
     if not path.exists():
         raise FileNotFoundError(f"Audio file not found: {path}")

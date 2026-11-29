@@ -54,6 +54,45 @@ class BBox:
         return self.y + self.h
 
 
+def _recognize_word_crops(ocr: RapidOCR, crops: List[np.ndarray]) -> List[Tuple[str, float]]:
+    """Run word-crop text recognition compatibly across RapidOCR 1.2/1.3/1.4+ APIs."""
+    rec = getattr(ocr, "text_recognizer", None) or getattr(ocr, "text_rec", None)
+    if rec is not None:
+        try:
+            out = rec(crops)
+            if isinstance(out, tuple) and len(out) >= 1:
+                items = out[0]
+            elif hasattr(out, "txts"):
+                txts = list(getattr(out, "txts") or [])
+                scores = list(getattr(out, "scores", None) or [1.0] * len(txts))
+                items = list(zip(txts, scores))
+            else:
+                items = out
+            parsed: List[Tuple[str, float]] = []
+            for item in items or []:
+                if isinstance(item, (list, tuple)) and len(item) >= 1:
+                    parsed.append((str(item[0]).strip(), float(item[1]) if len(item) > 1 and item[1] is not None else 1.0))
+                else:
+                    parsed.append((str(item).strip(), 1.0))
+            if len(parsed) == len(crops):
+                return parsed
+        except Exception:
+            pass
+
+    # Fallback: invoke RapidOCR directly on each word crop with detection disabled
+    parsed_fb: List[Tuple[str, float]] = []
+    for crop in crops:
+        try:
+            res, _ = ocr(crop, use_det=False, use_cls=False, use_rec=True)
+            if res and isinstance(res[0], (list, tuple)):
+                parsed_fb.append((str(res[0][0]).strip(), float(res[0][1]) if len(res[0]) > 1 else 1.0))
+            else:
+                parsed_fb.append(("", 0.0))
+        except Exception:
+            parsed_fb.append(("", 0.0))
+    return parsed_fb
+
+
 # THIS FUNCTION SPLITS SENTENCE LINES INTO INDIVIDUAL WORDS USING BLANK INK GAPS SO UNDERLINES HIT EXACT WORDS
 def _extract_word_tokens_cross_platform(
     img: np.ndarray, gray: np.ndarray, ocr: RapidOCR, raw_lines: List[BBox], is_dark_bg: bool = False
@@ -111,12 +150,12 @@ def _extract_word_tokens_cross_platform(
     if not crops:
         return list(raw_lines), tokens
 
-    rec_res, _ = ocr.text_recognizer(crops)
+    rec_res = _recognize_word_crops(ocr, crops)
     line_words: Dict[int, List[BBox]] = {i: [] for i in range(len(raw_lines))}
 
-    for (l_idx, bx, by, bw, bh, lconf), rec in zip(crop_meta, rec_res):
-        wtxt = str(rec[0]).strip()
-        wconf = float(rec[1]) if len(rec) > 1 else lconf
+    for (l_idx, bx, by, bw, bh, lconf), (wtxt, wconf_raw) in zip(crop_meta, rec_res):
+        wtxt = str(wtxt).strip()
+        wconf = float(wconf_raw) if wconf_raw else lconf
         if not wtxt:
             continue
         tok = BBox(round(bx, 1), round(by, 1), round(bw, 1), round(bh, 1), wtxt, round(wconf, 3), "token")

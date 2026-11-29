@@ -1,4 +1,4 @@
-const CACHE_NAME = "speech-to-text-automation-v1";
+const CACHE_NAME = "speech-to-text-automation-v2";
 const SHELL_ASSETS = [
   "/",
   "/static/styles.css",

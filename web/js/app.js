@@ -343,7 +343,7 @@
       const fd = new FormData();
       fd.append("project_id", state.projectId);
       fd.append("mode", state.mode);
-      fd.append("fps", "30");
+      fd.append("fps", "24");
 
       const res = await fetch("/api/export", { method: "POST", body: fd });
       if (!res.ok) throw new Error(await res.text());

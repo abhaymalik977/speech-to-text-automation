@@ -15,6 +15,7 @@ from typing import Any, Dict, List, Optional
 # FASTAPI IS USED TO CREATE THE WEB SERVER, HANDLE PHOTO AND AUDIO UPLOADS, AND SEND JSON OR MP4 RESPONSES
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -46,7 +47,7 @@ def _prewarm_models() -> None:
     """Warm OCR and Whisper models in background so first user upload is fast."""
     try:
         get_ocr()
-        get_whisper_model("base.en")
+        get_whisper_model()
     except Exception:
         pass
 
@@ -59,6 +60,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Speech to Text Automation", version="2.1.0", lifespan=lifespan)
+app.add_middleware(GZipMiddleware, minimum_size=500)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -67,13 +69,15 @@ app.add_middleware(
 )
 
 
-# THIS MIDDLEWARE PREVENTS BROWSER CACHE FROM HOLDING ONTO OLD UI FILES AFTER UPDATES
+# THIS MIDDLEWARE KEEPS INDEX FRESH WHILE CACHING STATIC ASSETS FOR FAST RELOADS OVER TUNNELS
 @app.middleware("http")
-async def disable_ui_cache(request, call_next):
+async def cache_control_headers(request, call_next):
     response = await call_next(request)
     p = request.url.path
-    if p == "/" or p == "/sw.js" or p.startswith("/static/"):
+    if p == "/" or p == "/sw.js":
         response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    elif p.startswith("/static/") or p == "/api/glyphs":
+        response.headers["Cache-Control"] = "public, max-age=300"
     return response
 
 
@@ -193,6 +197,11 @@ def index() -> FileResponse:
 @app.get("/sw.js")
 def service_worker() -> FileResponse:
     return FileResponse(WEB_DIR / "sw.js", media_type="application/javascript")
+
+
+@app.get("/favicon.ico")
+def favicon() -> FileResponse:
+    return FileResponse(WEB_DIR / "icon.svg", media_type="image/svg+xml")
 
 
 @app.get("/api/health")
